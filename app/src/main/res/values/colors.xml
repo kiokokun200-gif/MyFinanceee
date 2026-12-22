@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="primary_color">#3F51B5</color>
+    <color name="primary_dark_color">#303F9F</color>
+    <color name="accent_color">#536DFE</color>
+
+    <color name="background_color">#F5F6FA</color>
+    <color name="card_background">#FFFFFF</color>
+
+    <color name="text_color">#222222</color>
+    <color name="secondary_text_color">#777777</color>
+
+    <color name="income_color">#2E8B57</color>
+    <color name="expense_color">#D84343</color>
+
+    <color name="chart_background">#E7E9F0</color>
+    <color name="divider_color">#DDDDDD</color>
+
+</resources>
