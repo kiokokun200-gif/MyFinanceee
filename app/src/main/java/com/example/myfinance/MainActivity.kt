@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -11,12 +12,13 @@ import android.widget.ListView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.activity.result.contract.ActivityResultContracts
 import com.example.myfinance.adapters.TransactionAdapter
 import com.example.myfinance.database.DatabaseHelper
 import com.example.myfinance.models.FinanceTransaction
+import com.example.myfinance.utils.CategoryPieChartView
 import com.example.myfinance.utils.CsvExporter
 import com.example.myfinance.utils.FinanceChartView
 import java.text.SimpleDateFormat
@@ -34,15 +36,21 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvCategoryStats: TextView
     private lateinit var tvEmpty: TextView
 
+    private lateinit var spPeriod: Spinner
+    private lateinit var spTypeFilter: Spinner
+
     private lateinit var chartView: FinanceChartView
+    private lateinit var pieChartView: CategoryPieChartView
     private lateinit var listTransactions: ListView
     private lateinit var transactionAdapter: TransactionAdapter
+
+    private var selectedPeriodIndex = 0
+    private var selectedTypeIndex = 0
 
     private val exportLauncher =
         registerForActivityResult(
             ActivityResultContracts.CreateDocument("text/csv")
         ) { uri ->
-
             if (uri != null) {
                 exportTransactions(uri)
             }
@@ -56,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         database = DatabaseHelper(this)
 
         initializeViews()
+        initializeFilters()
         initializeList()
         initializeButtons()
 
@@ -69,23 +78,70 @@ class MainActivity : AppCompatActivity() {
         tvCategoryStats = findViewById(R.id.tvCategoryStats)
         tvEmpty = findViewById(R.id.tvEmpty)
 
+        spPeriod = findViewById(R.id.spPeriod)
+        spTypeFilter = findViewById(R.id.spTypeFilter)
+
         chartView = findViewById(R.id.chartView)
+        pieChartView = findViewById(R.id.pieChartView)
         listTransactions = findViewById(R.id.listTransactions)
+    }
+
+    private fun initializeFilters() {
+        val periodAdapter = ArrayAdapter.createFromResource(
+            this,
+            R.array.period_filters,
+            android.R.layout.simple_spinner_item
+        )
+        periodAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spPeriod.adapter = periodAdapter
+
+        spPeriod.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                selectedPeriodIndex = position
+                refreshData()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        val typeAdapter = ArrayAdapter.createFromResource(
+            this,
+            R.array.type_filters,
+            android.R.layout.simple_spinner_item
+        )
+        typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spTypeFilter.adapter = typeAdapter
+
+        spTypeFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                selectedTypeIndex = position
+                updateTransactionList()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
     }
 
     private fun initializeList() {
         transactionAdapter = TransactionAdapter(
             this,
-            database.getAllTransactions()
+            emptyList()
         )
 
         listTransactions.adapter = transactionAdapter
 
-        listTransactions.setOnItemClickListener {
-                _, _, position, _ ->
-
+        listTransactions.setOnItemClickListener { _, _, position, _ ->
             val transaction = transactionAdapter.getItem(position)
-
             showTransactionActions(transaction)
         }
     }
@@ -104,10 +160,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun getCurrentDatePrefix(): String? {
+        val today = getTodayDate()
+        return when (selectedPeriodIndex) {
+            1 -> today.substring(0, 7)
+            2 -> today
+            else -> null
+        }
+    }
+
     private fun refreshData() {
-        val income = database.getIncome()
-        val expense = database.getExpense()
-        val balance = database.getBalance()
+        val datePrefix = getCurrentDatePrefix()
+
+        val income = database.getIncome(datePrefix)
+        val expense = database.getExpense(datePrefix)
+        val balance = database.getBalance(datePrefix)
 
         tvBalance.text = formatMoney(balance)
         tvIncome.text = formatMoney(income)
@@ -115,7 +182,7 @@ class MainActivity : AppCompatActivity() {
 
         chartView.setData(income, expense)
 
-        updateCategoryStatistics()
+        updateCategoryStatistics(datePrefix)
         updateTransactionList()
     }
 
@@ -123,10 +190,13 @@ class MainActivity : AppCompatActivity() {
         return getString(R.string.money_format, value)
     }
 
-    private fun updateCategoryStatistics() {
+    private fun updateCategoryStatistics(datePrefix: String?) {
         val categoryTotals = database.getCategoryTotals(
-            FinanceTransaction.EXPENSE
+            FinanceTransaction.EXPENSE,
+            datePrefix
         )
+
+        pieChartView.setData(categoryTotals)
 
         if (categoryTotals.isEmpty()) {
             tvCategoryStats.text = getString(R.string.no_statistics)
@@ -154,11 +224,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateTransactionList() {
-        val transactions = database.getAllTransactions()
+        val datePrefix = getCurrentDatePrefix()
+        val allForPeriod = database.getTransactions(datePrefix)
 
-        transactionAdapter.updateData(transactions)
+        val filtered = when (selectedTypeIndex) {
+            1 -> allForPeriod.filter { it.type == FinanceTransaction.INCOME }
+            2 -> allForPeriod.filter { it.type == FinanceTransaction.EXPENSE }
+            else -> allForPeriod
+        }
 
-        if (transactions.isEmpty()) {
+        transactionAdapter.updateData(filtered)
+
+        if (filtered.isEmpty()) {
             tvEmpty.visibility = View.VISIBLE
             listTransactions.visibility = View.GONE
         } else {
@@ -411,7 +488,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startExport() {
-        val transactions = database.getAllTransactions()
+        val transactions = database.getTransactions(getCurrentDatePrefix())
 
         if (transactions.isEmpty()) {
             showMessage(R.string.export_empty)
@@ -438,7 +515,7 @@ class MainActivity : AppCompatActivity() {
             CsvExporter.write(
                 this,
                 outputStream,
-                database.getAllTransactions()
+                database.getTransactions(getCurrentDatePrefix())
             )
 
             showMessage(R.string.export_success)

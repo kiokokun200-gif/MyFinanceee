@@ -1,7 +1,6 @@
 package com.example.myfinance.utils
 
 import android.content.Context
-import android.net.Uri
 import com.example.myfinance.R
 import com.example.myfinance.models.FinanceTransaction
 import java.io.OutputStream
@@ -17,7 +16,6 @@ object CsvExporter {
     ) {
         OutputStreamWriter(outputStream, Charsets.UTF_8).use { writer ->
 
-            // BOM нужен для корректного отображения кириллицы в Excel.
             writer.write("\uFEFF")
 
             writer.appendLine(
@@ -30,11 +28,18 @@ object CsvExporter {
                 ).joinToString(";")
             )
 
-            transactions.forEach { transaction ->
+            var totalIncome = 0.0
+            var totalExpense = 0.0
 
-                val typeText = if (
-                    transaction.type == FinanceTransaction.INCOME
-                ) {
+            transactions.forEach { transaction ->
+                val isIncome = transaction.type == FinanceTransaction.INCOME
+                if (isIncome) {
+                    totalIncome += transaction.amount
+                } else {
+                    totalExpense += transaction.amount
+                }
+
+                val typeText = if (isIncome) {
                     context.getString(R.string.income)
                 } else {
                     context.getString(R.string.expense)
@@ -52,6 +57,27 @@ object CsvExporter {
                     row.joinToString(";") { escapeCsv(it) }
                 )
             }
+
+            // Итоговая сводка в конце отчёта
+            writer.appendLine()
+            writer.appendLine(
+                listOf(
+                    context.getString(R.string.csv_total_income),
+                    String.format(Locale.US, "%.2f", totalIncome)
+                ).joinToString(";")
+            )
+            writer.appendLine(
+                listOf(
+                    context.getString(R.string.csv_total_expense),
+                    String.format(Locale.US, "%.2f", totalExpense)
+                ).joinToString(";")
+            )
+            writer.appendLine(
+                listOf(
+                    context.getString(R.string.csv_total_balance),
+                    String.format(Locale.US, "%.2f", totalIncome - totalExpense)
+                ).joinToString(";")
+            )
 
             writer.flush()
         }

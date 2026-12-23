@@ -43,7 +43,6 @@ class DatabaseHelper(context: Context) :
         oldVersion: Int,
         newVersion: Int
     ) {
-        // При изменении структуры БД здесь будут добавляться миграции.
     }
 
     fun addTransaction(transaction: FinanceTransaction): Long {
@@ -87,14 +86,17 @@ class DatabaseHelper(context: Context) :
         )
     }
 
-    fun getAllTransactions(): ArrayList<FinanceTransaction> {
+    fun getTransactions(datePrefix: String? = null): ArrayList<FinanceTransaction> {
         val transactions = ArrayList<FinanceTransaction>()
+
+        val selection = if (datePrefix != null) "$COLUMN_DATE LIKE ?" else null
+        val selectionArgs = if (datePrefix != null) arrayOf("$datePrefix%") else null
 
         val cursor = readableDatabase.query(
             TABLE_TRANSACTIONS,
             null,
-            null,
-            null,
+            selection,
+            selectionArgs,
             null,
             null,
             "$COLUMN_DATE DESC, $COLUMN_ID DESC"
@@ -128,44 +130,69 @@ class DatabaseHelper(context: Context) :
         return transactions
     }
 
-    fun getIncome(): Double {
-        return getTotalByType(FinanceTransaction.INCOME)
+    fun getIncome(datePrefix: String? = null): Double {
+        return getTotalByType(FinanceTransaction.INCOME, datePrefix)
     }
 
-    fun getExpense(): Double {
-        return getTotalByType(FinanceTransaction.EXPENSE)
+    fun getExpense(datePrefix: String? = null): Double {
+        return getTotalByType(FinanceTransaction.EXPENSE, datePrefix)
     }
 
-    fun getBalance(): Double {
-        return getIncome() - getExpense()
+    fun getBalance(datePrefix: String? = null): Double {
+        return getIncome(datePrefix) - getExpense(datePrefix)
     }
 
-    private fun getTotalByType(type: String): Double {
+    private fun getTotalByType(type: String, datePrefix: String?): Double {
+        val whereClause = if (datePrefix != null) {
+            "$COLUMN_TYPE = ? AND $COLUMN_DATE LIKE ?"
+        } else {
+            "$COLUMN_TYPE = ?"
+        }
+
+        val args = if (datePrefix != null) {
+            arrayOf(type, "$datePrefix%")
+        } else {
+            arrayOf(type)
+        }
+
         val query = """
             SELECT COALESCE(SUM($COLUMN_AMOUNT), 0)
             FROM $TABLE_TRANSACTIONS
-            WHERE $COLUMN_TYPE = ?
+            WHERE $whereClause
         """.trimIndent()
 
-        readableDatabase.rawQuery(query, arrayOf(type)).use {
+        readableDatabase.rawQuery(query, args).use {
             return if (it.moveToFirst()) it.getDouble(0) else 0.0
         }
     }
 
     fun getCategoryTotals(
-        type: String
+        type: String,
+        datePrefix: String? = null
     ): List<Pair<String, Double>> {
         val result = mutableListOf<Pair<String, Double>>()
+
+        val whereClause = if (datePrefix != null) {
+            "$COLUMN_TYPE = ? AND $COLUMN_DATE LIKE ?"
+        } else {
+            "$COLUMN_TYPE = ?"
+        }
+
+        val args = if (datePrefix != null) {
+            arrayOf(type, "$datePrefix%")
+        } else {
+            arrayOf(type)
+        }
 
         val query = """
             SELECT $COLUMN_CATEGORY, SUM($COLUMN_AMOUNT)
             FROM $TABLE_TRANSACTIONS
-            WHERE $COLUMN_TYPE = ?
+            WHERE $whereClause
             GROUP BY $COLUMN_CATEGORY
             ORDER BY SUM($COLUMN_AMOUNT) DESC
         """.trimIndent()
 
-        readableDatabase.rawQuery(query, arrayOf(type)).use {
+        readableDatabase.rawQuery(query, args).use {
             while (it.moveToNext()) {
                 val category = it.getString(0)
                 val total = it.getDouble(1)

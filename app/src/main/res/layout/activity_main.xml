@@ -4,10 +4,38 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background_color"
-    android:padding="16dp">
+    android:background="@color/background_color">
 
-    <ScrollView
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/primary_color"
+        android:elevation="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/app_name"
+            android:textColor="@color/header_text_color"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spPeriod"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/header_spinner_background"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp" />
+
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -16,22 +44,14 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/app_name"
-                android:textSize="26sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_color"
-                android:layout_marginBottom="16dp" />
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/total_balance"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textColor="@color/secondary_text_color" />
 
             <TextView
@@ -109,42 +129,6 @@
 
             </LinearLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/chart_title"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_color"
-                android:layout_marginBottom="8dp" />
-
-            <com.example.myfinance.utils.FinanceChartView
-                android:id="@+id/chartView"
-                android:layout_width="match_parent"
-                android:layout_height="190dp"
-                android:background="@drawable/summary_background"
-                android:layout_marginBottom="16dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/category_statistics"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_color"
-                android:layout_marginBottom="8dp" />
-
-            <TextView
-                android:id="@+id/tvCategoryStats"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/no_statistics"
-                android:textSize="14sp"
-                android:textColor="@color/text_color"
-                android:background="@drawable/summary_background"
-                android:padding="12dp"
-                android:layout_marginBottom="16dp" />
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -176,41 +160,109 @@
                 android:text="@string/export_csv"
                 android:textAllCaps="false"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="16dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chart_title"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_color"
+                android:layout_marginBottom="8dp" />
+
+            <com.example.myfinance.utils.FinanceChartView
+                android:id="@+id/chartView"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:background="@drawable/summary_background"
+                android:layout_marginBottom="16dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/category_statistics"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_color"
+                android:layout_marginBottom="8dp" />
+
+            <com.example.myfinance.utils.CategoryPieChartView
+                android:id="@+id/pieChartView"
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:background="@drawable/summary_background"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tvCategoryStats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/no_statistics"
+                android:textSize="14sp"
+                android:textColor="@color/text_color"
+                android:background="@drawable/summary_background"
+                android:padding="12dp"
+                android:layout_marginBottom="16dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/transactions_title"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_color" />
+
+                <Spinner
+                    android:id="@+id/spTypeFilter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/filter_background"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/summary_background"
+                android:padding="4dp">
+
+                <TextView
+                    android:id="@+id/tvEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/no_transactions"
+                    android:textColor="@color/secondary_text_color"
+                    android:textSize="14sp"
+                    android:gravity="center"
+                    android:padding="24dp"
+                    android:visibility="gone" />
+
+                <ListView
+                    android:id="@+id/listTransactions"
+                    android:layout_width="match_parent"
+                    android:layout_height="300dp"
+                    android:nestedScrollingEnabled="true"
+                    android:divider="@color/divider_color"
+                    android:dividerHeight="1dp"
+                    android:scrollbars="vertical"
+                    android:fadeScrollbars="false" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
-    </ScrollView>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/transactions_title"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@color/text_color"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp" />
-
-    <TextView
-        android:id="@+id/tvEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/no_transactions"
-        android:textColor="@color/secondary_text_color"
-        android:textSize="14sp"
-        android:gravity="center"
-        android:padding="12dp"
-        android:visibility="gone" />
-
-    <ListView
-        android:id="@+id/listTransactions"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:divider="@color/divider_color"
-        android:dividerHeight="1dp"
-        android:background="@color/background_color"
-        android:clipToPadding="false" />
+    </androidx.core.widget.NestedScrollView>
 
 </LinearLayout>

@@ -3,7 +3,6 @@
 
     <string name="app_name">Мои финансы</string>
 
-    <!-- Главный экран -->
     <string name="total_balance">Общий баланс</string>
     <string name="zero_balance">0,00 ₽</string>
     <string name="zero_amount">0,00 ₽</string>
@@ -12,17 +11,28 @@
     <string name="chart_title">Доходы и расходы</string>
     <string name="category_statistics">Расходы по категориям</string>
     <string name="no_statistics">Пока нет расходов для отображения статистики.</string>
+    <string name="no_chart_data">Нет данных</string>
     <string name="transactions_title">История операций</string>
-    <string name="no_transactions">Операций пока нет. Добавьте первую запись.</string>
+    <string name="no_transactions">Операций за выбранный период нет.</string>
 
-    <!-- Кнопки -->
+    <string-array name="period_filters">
+        <item>За всё время</item>
+        <item>Текущий месяц</item>
+        <item>Сегодня</item>
+    </string-array>
+
+    <string-array name="type_filters">
+        <item>Все</item>
+        <item>Доходы</item>
+        <item>Расходы</item>
+    </string-array>
+
     <string name="add_income">Добавить доход</string>
     <string name="add_expense">Добавить расход</string>
     <string name="export_csv">Экспортировать в CSV</string>
     <string name="select_date">Выбрать дату</string>
     <string name="date_button_format">Дата: %1$s</string>
 
-    <!-- Диалог операции -->
     <string name="add_income_title">Добавление дохода</string>
     <string name="add_expense_title">Добавление расхода</string>
     <string name="edit_transaction_title">Редактирование операции</string>
@@ -33,7 +43,6 @@
     <string name="cancel">Отмена</string>
     <string name="date_picker_title">Выберите дату</string>
 
-    <!-- Действия со списком -->
     <string-array name="transaction_actions">
         <item>Редактировать</item>
         <item>Удалить</item>
@@ -43,7 +52,6 @@
     <string name="delete_message">Вы действительно хотите удалить эту операцию?</string>
     <string name="delete">Удалить</string>
 
-    <!-- Сообщения -->
     <string name="error_empty_title">Введите название операции.</string>
     <string name="error_invalid_amount">Введите корректную сумму.</string>
     <string name="error_positive_amount">Сумма должна быть больше нуля.</string>
@@ -55,17 +63,16 @@
     <string name="export_empty">Нет операций для экспорта.</string>
     <string name="export_error">Не удалось сохранить файл.</string>
 
-    <!-- Форматирование -->
     <string name="money_format">%1$.2f ₽</string>
     <string name="transaction_amount">%1$s %2$s</string>
     <string name="transaction_category">Категория: %1$s</string>
     <string name="category_stat_line">%1$s — %2$s</string>
+    <string name="pie_legend_item">%1$s (%2$s%%)</string>
     <string name="income_sign">+</string>
     <string name="expense_sign">−</string>
     <string name="income_short">Доходы</string>
     <string name="expense_short">Расходы</string>
 
-    <!-- Категории доходов -->
     <string-array name="income_categories">
         <item>Зарплата</item>
         <item>Премия</item>
@@ -75,7 +82,6 @@
         <item>Другое</item>
     </string-array>
 
-    <!-- Категории расходов -->
     <string-array name="expense_categories">
         <item>Продукты</item>
         <item>Транспорт</item>
@@ -88,11 +94,13 @@
         <item>Другое</item>
     </string-array>
 
-    <!-- Заголовки CSV -->
     <string name="csv_title">Название</string>
     <string name="csv_amount">Сумма</string>
     <string name="csv_type">Тип операции</string>
     <string name="csv_category">Категория</string>
     <string name="csv_date">Дата</string>
+    <string name="csv_total_income">Итого доходов</string>
+    <string name="csv_total_expense">Итого расходов</string>
+    <string name="csv_total_balance">Общий баланс</string>
 
 </resources>
